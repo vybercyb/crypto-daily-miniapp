@@ -26,8 +26,8 @@
   .up{color:var(--green);} .down{color:var(--red);}
   @keyframes flashUp { 0% { background: rgba(47,191,113,.35);} 100% { background: var(--card2);} }
   @keyframes flashDown { 0% { background: rgba(229,83,75,.35);} 100% { background: var(--card2);} }
-  .flash-up{animation: flashUp .8s ease-out;}
-  .flash-down{animation: flashDown .8s ease-out;}
+  .flash-up{animation: flashUp .5s ease-out;}
+  .flash-down{animation: flashDown .5s ease-out;}
   .tabs{display:flex; gap:8px; margin-bottom:10px;}
   .tab{flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;}
   .tab.active{border-color:var(--gold); color:var(--gold);}
@@ -130,7 +130,7 @@ async function tvScan(market, tickers){
 }
 const prevPrices = {};
 async function loadPrices(){
-  if (document.hidden) return;
+  if (document.hidden) return true;
   try{
     const c = await tvScan("crypto", ["BINANCE:BTCUSDT","BINANCE:ETHUSDT","BINANCE:SOLUSDT"]);
     const g = await tvScan("cfd", ["TVC:GOLD"]);
@@ -155,11 +155,24 @@ async function loadPrices(){
     set("sol","p-sol","c-sol", c["BINANCE:SOLUSDT"], "USDT", "24 jam");
     set("xau","p-xau","c-xau", g["TVC:GOLD"], "USD/oz", "hari ini");
     document.getElementById("price-src").textContent = "Harga live dari TradingView • diperbarui " + new Date().toLocaleTimeString("id-ID") + " WIB";
+    return true;
   }catch(e){
     if (Object.keys(prevPrices).length === 0) {
       document.getElementById("price-src").textContent = "Harga live gagal dimuat — lihat chart di bawah (tetap live dari TradingView).";
     }
+    return false;
   }
+}
+let priceDelay = 1000, priceInFlight = false, priceFails = 0;
+async function priceLoop(){
+  if (!priceInFlight) {
+    priceInFlight = true;
+    const ok = await loadPrices();
+    priceInFlight = false;
+    if (ok) { priceFails = 0; priceDelay = 1000; }
+    else { priceFails++; priceDelay = Math.min(1000 * Math.pow(2, priceFails), 15000); }
+  }
+  setTimeout(priceLoop, priceDelay);
 }
 
 let chartLoaded = {btc:false, xau:false};
@@ -255,9 +268,8 @@ async function loadData(){
 }
 
 injectChart("btc");
-loadPrices();
+priceLoop();
 loadData();
-setInterval(loadPrices, 5000);
 setInterval(loadData, 60000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { loadPrices(); loadData(); }
