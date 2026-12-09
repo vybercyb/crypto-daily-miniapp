@@ -49,7 +49,6 @@
   .note{font-size:12px; color:var(--muted); line-height:1.55;}
   a{color:var(--cyan); text-decoration:none;}
   .btn{display:block; text-align:center; margin-top:10px; padding:11px; border-radius:11px; background:var(--gold); color:#14100a; font-weight:700; font-size:14px;}
-  .refresh{float:right; font-size:12px; color:var(--cyan); background:none; border:none; cursor:pointer; padding:2px 0;}
   .foot{margin-top:22px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
 </style>
 </head>
@@ -73,7 +72,7 @@
 <div class="chart-wrap" id="wrap-btc"></div>
 <div class="chart-wrap" id="wrap-xau" style="display:none;"></div>
 
-<h2>🎯 Sinyal Aktif <button class="refresh" onclick="loadData(true)">↻ Muat ulang</button></h2>
+<h2>🎯 Sinyal Aktif</h2>
 <div id="active-list"><div class="empty">Memuat…</div></div>
 
 <h2>📈 Rekap Hasil</h2>
@@ -215,7 +214,7 @@ function sigCard(s, isHistory){
   return '<div class="card">' + head + '<div class="grid">' + rows + '</div>' + extra + link + '</div>';
 }
 
-async function loadData(manual){
+async function loadData(){
   try{
     const r = await fetch("data.json?t=" + Date.now());
     const d = await r.json();
@@ -236,16 +235,24 @@ async function loadData(manual){
     document.getElementById("st-wr").textContent = closed ? Math.round(tp / closed * 100) + "%" : "–";
     document.getElementById("updated").textContent = "Data sinyal diperbarui: " + (d.generated_at_wib || "—");
   }catch(e){
-    if (!manual) return;
-    document.getElementById("active-list").innerHTML = '<div class="empty">Data sinyal gagal dimuat. Coba muat ulang sebentar lagi.</div>';
+    const el = document.getElementById("active-list");
+    if (el && el.textContent.includes("Memuat")) {
+      el.innerHTML = '<div class="empty">Data sinyal belum dapat dimuat — akan dicoba lagi otomatis sebentar lagi.</div>';
+    }
   }
 }
 
 injectChart("btc");
 loadPrices();
-loadData(false);
+loadData();
 setInterval(loadPrices, 60000);
-setInterval(() => loadData(false), 120000);
+setInterval(loadData, 60000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { loadPrices(); loadData(); }
+});
+if (tg && tg.onEvent) {
+  tg.onEvent("viewportChanged", () => { loadData(); });
+}
 </script>
 </body>
 </html>
