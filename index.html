@@ -24,6 +24,10 @@
   .price-box .val{font-size:17px; font-weight:700; margin-top:2px;}
   .chg{font-size:12px; font-weight:600;}
   .up{color:var(--green);} .down{color:var(--red);}
+  @keyframes flashUp { 0% { background: rgba(47,191,113,.35);} 100% { background: var(--card2);} }
+  @keyframes flashDown { 0% { background: rgba(229,83,75,.35);} 100% { background: var(--card2);} }
+  .flash-up{animation: flashUp .8s ease-out;}
+  .flash-down{animation: flashDown .8s ease-out;}
   .tabs{display:flex; gap:8px; margin-bottom:10px;}
   .tab{flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;}
   .tab.active{border-color:var(--gold); color:var(--gold);}
@@ -124,29 +128,37 @@ async function tvScan(market, tickers){
   (j.data || []).forEach(row => { out[row.s] = row.d; });
   return out;
 }
+const prevPrices = {};
 async function loadPrices(){
+  if (document.hidden) return;
   try{
     const c = await tvScan("crypto", ["BINANCE:BTCUSDT","BINANCE:ETHUSDT","BINANCE:SOLUSDT"]);
     const g = await tvScan("cfd", ["TVC:GOLD"]);
-    const set = (id, cid, d, u) => {
+    const set = (key, id, cid, d, u, pctLabel) => {
       if(!d) return;
-      document.getElementById(id).textContent = fmtPrice("", d[0]) + " " + u;
+      const valEl = document.getElementById(id);
+      valEl.textContent = fmtPrice("", d[0]) + " " + u;
       const el = document.getElementById(cid);
-      el.textContent = fmtPct(d[1]) + " 24 jam";
+      el.textContent = fmtPct(d[1]) + " " + pctLabel;
       el.className = "chg " + (d[1] >= 0 ? "up" : "down");
+      const prev = prevPrices[key];
+      if (prev !== undefined && prev !== d[0]) {
+        const box = valEl.closest(".price-box");
+        box.classList.remove("flash-up", "flash-down");
+        void box.offsetWidth;
+        box.classList.add(d[0] > prev ? "flash-up" : "flash-down");
+      }
+      prevPrices[key] = d[0];
     };
-    set("p-btc","c-btc", c["BINANCE:BTCUSDT"], "USDT");
-    set("p-eth","c-eth", c["BINANCE:ETHUSDT"], "USDT");
-    set("p-sol","c-sol", c["BINANCE:SOLUSDT"], "USDT");
-    if (g["TVC:GOLD"]){
-      document.getElementById("p-xau").textContent = fmtPrice("XAUUSD", g["TVC:GOLD"][0]) + " USD/oz";
-      const el = document.getElementById("c-xau");
-      el.textContent = fmtPct(g["TVC:GOLD"][1]) + " hari ini";
-      el.className = "chg " + (g["TVC:GOLD"][1] >= 0 ? "up" : "down");
-    }
+    set("btc","p-btc","c-btc", c["BINANCE:BTCUSDT"], "USDT", "24 jam");
+    set("eth","p-eth","c-eth", c["BINANCE:ETHUSDT"], "USDT", "24 jam");
+    set("sol","p-sol","c-sol", c["BINANCE:SOLUSDT"], "USDT", "24 jam");
+    set("xau","p-xau","c-xau", g["TVC:GOLD"], "USD/oz", "hari ini");
     document.getElementById("price-src").textContent = "Harga live dari TradingView • diperbarui " + new Date().toLocaleTimeString("id-ID") + " WIB";
   }catch(e){
-    document.getElementById("price-src").textContent = "Harga live gagal dimuat — lihat chart di bawah (tetap live dari TradingView).";
+    if (Object.keys(prevPrices).length === 0) {
+      document.getElementById("price-src").textContent = "Harga live gagal dimuat — lihat chart di bawah (tetap live dari TradingView).";
+    }
   }
 }
 
@@ -245,7 +257,7 @@ async function loadData(){
 injectChart("btc");
 loadPrices();
 loadData();
-setInterval(loadPrices, 60000);
+setInterval(loadPrices, 5000);
 setInterval(loadData, 60000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { loadPrices(); loadData(); }
