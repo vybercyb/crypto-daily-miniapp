@@ -70,14 +70,15 @@
   <div><div class="num up" id="st-tp">–</div><div class="lab">TP Tercapai</div></div>
   <div><div class="num down" id="st-sl">–</div><div class="lab">Kena SL</div></div>
   <div><div class="num" id="st-wr">–</div><div class="lab">Winrate</div></div>
-</div></div>
+</div><div class="status-line" id="st-pl" style="text-align:center; margin-top:8px;"></div></div>
 
 <h2>🗂️ Riwayat Sinyal</h2>
 <div id="history-list"><div class="empty">Memuat…</div></div>
 
 <div class="card note" style="margin-top:16px;">
   <b style="color:var(--text);">Transparansi penuh:</b> setiap sinyal yang pernah diterbitkan di channel tampil di sini selamanya — termasuk yang berakhir SL. Tidak ada riwayat yang dihapus atau disembunyikan. Data diperbarui otomatis mengikuti monitor sinyal (pemeriksaan tiap 30 menit).<br><br>
-  Sinyal hanya diterbitkan bila analisa probabilitas tinggi (skor konfluensi minimal 8/10) dan setup hampir terpenuhi. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.
+  Sinyal hanya diterbitkan bila analisa probabilitas tinggi (skor konfluensi minimal 8/10) dan setup hampir terpenuhi. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.<br><br>
+  Perhitungan pips &amp; hasil memakai <b>lot tetap 0,01</b> untuk semua sinyal: 1 pip BTC = 1 USDT, 1 pip XAUUSD = 0,1 USD/oz, dihitung dari harga saat sinyal diterbitkan. Untuk hasil "TP1, lalu SL", separuh posisi dihitung tertutup di TP1 dan separuhnya berhenti di SL.
 </div>
 <a class="btn" href="https://t.me/cryptonewssdailyme">📢 Buka Channel Crypto Daily</a>
 
@@ -148,12 +149,17 @@ function sigCard(s, isHistory){
     ["Stop Loss", s.stop_loss != null ? fmtPrice(s.asset, s.stop_loss) + " " + u : "—"],
     ["TP1", s.tp1 != null ? fmtPrice(s.asset, s.tp1) + " " + u : "—"],
     ["TP2", s.tp2 != null ? fmtPrice(s.asset, s.tp2) + " " + u : "—"],
+    ["Jarak SL", s.pips_sl != null ? fmtID(s.pips_sl, 0) + " pips" : "—"],
+    ["Jarak TP1", s.pips_tp1 != null ? fmtID(s.pips_tp1, 0) + " pips" : "—"],
+    ["Jarak TP2", s.pips_tp2 != null ? fmtID(s.pips_tp2, 0) + " pips" : "—"],
     ["R:R ke TP1", s.rr_tp1 || "—"],
     ["Skor", s.score != null ? s.score + "/10" : "—"]
   ].map(r => '<div><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>').join("");
   let extra = "";
   if (isHistory){
-    extra = '<div class="status-line">Hasil: <b>' + (s.result_note || s.result || "—") + '</b>' +
+    const pl = s.result_usd != null ? '<br>Hasil (lot 0,01): <b class="' + (s.result_usd > 0 ? "up" : s.result_usd < 0 ? "down" : "") + '">' +
+      (s.result_usd > 0 ? "+" : s.result_usd < 0 ? "−" : "") + fmtID(Math.abs(s.result_usd), 2) + ' USD</b>' : '';
+    extra = '<div class="status-line">Hasil: <b>' + (s.result_note || s.result || "—") + '</b>' + pl +
       (s.closed_at_wib ? '<br>Ditutup: ' + s.closed_at_wib : '') + '</div>';
   } else if (s.status){
     extra = '<div class="status-line">Status: <b>' + s.status + '</b></div>';
@@ -181,6 +187,15 @@ async function loadData(){
     document.getElementById("st-tp").textContent = tp;
     document.getElementById("st-sl").textContent = history.filter(s => s.result === "SL").length;
     document.getElementById("st-wr").textContent = closed ? Math.round(tp / closed * 100) + "%" : "–";
+    const plVals = history.filter(s => s.result_usd != null);
+    const plTotal = plVals.reduce((a, s) => a + s.result_usd, 0);
+    const plEl = document.getElementById("st-pl");
+    if (plVals.length) {
+      plEl.innerHTML = 'Total hasil bersih (lot 0,01): <b class="' + (plTotal > 0 ? "up" : plTotal < 0 ? "down" : "") + '">' +
+        (plTotal > 0 ? "+" : plTotal < 0 ? "−" : "") + fmtID(Math.abs(plTotal), 2) + ' USD</b> dari ' + plVals.length + ' sinyal selesai';
+    } else {
+      plEl.textContent = "Total hasil bersih (lot 0,01): — (belum ada sinyal selesai)";
+    }
     document.getElementById("updated").textContent = "Data sinyal diperbarui: " + (d.generated_at_wib || "—");
   }catch(e){
     const el = document.getElementById("active-list");
