@@ -117,7 +117,7 @@ function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : "USDT"; }
 
 async function tvScan(market, tickers){
   const r = await fetch("https://scanner.tradingview.com/" + market + "/scan", {
-    method: "POST", headers: {"Content-Type": "application/json"},
+    method: "POST", headers: {"Content-Type": "text/plain"},
     body: JSON.stringify({symbols:{tickers:tickers, query:{types:[]}}, columns:["close","change"]})
   });
   const j = await r.json();
