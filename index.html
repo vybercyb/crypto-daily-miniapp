@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Crypto Daily — Sinyal Live</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0b1220; --card:#121c30; --card2:#0e1626; --line:#22304d;
+    --text:#e8eef7; --muted:#93a4bd; --gold:#f5b942; --cyan:#38c6d9;
+    --green:#2fbf71; --red:#e5534b; --amber:#e8a13a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:14px 14px 28px;}
+  h1{font-size:19px; display:flex; align-items:center; gap:8px;}
+  h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--green); box-shadow:0 0 8px var(--green);}
+  .sub{color:var(--muted); font-size:12px; margin:4px 0 14px;}
+  h2{font-size:15px; margin:20px 0 10px; display:flex; align-items:center; gap:7px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px; margin-bottom:10px;}
+  .prices{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .price-box{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px;}
+  .price-box .sym{font-size:12px; color:var(--muted); letter-spacing:.4px;}
+  .price-box .val{font-size:17px; font-weight:700; margin-top:2px;}
+  .chg{font-size:12px; font-weight:600;}
+  .up{color:var(--green);} .down{color:var(--red);}
+  .tabs{display:flex; gap:8px; margin-bottom:10px;}
+  .tab{flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;}
+  .tab.active{border-color:var(--gold); color:var(--gold);}
+  .chart-wrap{height:430px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--card2);}
+  .badge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.3px;}
+  .b-long{background:rgba(47,191,113,.16); color:var(--green); border:1px solid var(--green);}
+  .b-short{background:rgba(229,83,75,.16); color:var(--red); border:1px solid var(--red);}
+  .b-asset{background:rgba(245,185,66,.15); color:var(--gold); border:1px solid var(--gold);}
+  .b-tp2{background:rgba(47,191,113,.18); color:var(--green);}
+  .b-tp1{background:rgba(56,198,217,.16); color:var(--cyan);}
+  .b-sl{background:rgba(229,83,75,.18); color:var(--red);}
+  .b-exp{background:rgba(147,164,189,.18); color:var(--muted);}
+  .sig-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .sig-time{font-size:11px; color:var(--muted);}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:13px;}
+  .grid .k{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.4px;}
+  .grid .v{font-weight:600; margin-bottom:4px;}
+  .status-line{margin-top:8px; font-size:13px; background:var(--card2); border:1px dashed var(--line); border-radius:9px; padding:8px 10px;}
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:16px 8px; border:1px dashed var(--line); border-radius:12px;}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center;}
+  .stats .num{font-size:18px; font-weight:800;}
+  .stats .lab{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px;}
+  .note{font-size:12px; color:var(--muted); line-height:1.55;}
+  a{color:var(--cyan); text-decoration:none;}
+  .btn{display:block; text-align:center; margin-top:10px; padding:11px; border-radius:11px; background:var(--gold); color:#14100a; font-weight:700; font-size:14px;}
+  .refresh{float:right; font-size:12px; color:var(--cyan); background:none; border:none; cursor:pointer; padding:2px 0;}
+  .foot{margin-top:22px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
+</style>
+</head>
+<body>
+<h1><span class="dot"></span> Crypto Daily — Sinyal Live</h1>
+<div class="sub">Sinyal BTC &amp; XAUUSD probabilitas tinggi, lengkap dengan Entry, SL &amp; TP. Semua riwayat tampil — tidak ada yang disembunyikan.</div>
+
+<div class="prices" id="prices">
+  <div class="price-box"><div class="sym">BTC / USDT</div><div class="val" id="p-btc">…</div><div class="chg" id="c-btc"></div></div>
+  <div class="price-box"><div class="sym">EMAS / XAUUSD</div><div class="val" id="p-xau">…</div><div class="chg" id="c-xau"></div></div>
+  <div class="price-box"><div class="sym">ETH / USDT</div><div class="val" id="p-eth">…</div><div class="chg" id="c-eth"></div></div>
+  <div class="price-box"><div class="sym">SOL / USDT</div><div class="val" id="p-sol">…</div><div class="chg" id="c-sol"></div></div>
+</div>
+<div class="sub" id="price-src" style="margin-top:6px;">Harga live dari TradingView…</div>
+
+<h2>📊 Chart Live</h2>
+<div class="tabs">
+  <button class="tab active" id="tab-btc" onclick="showChart('btc')">BTC / USDT</button>
+  <button class="tab" id="tab-xau" onclick="showChart('xau')">XAUUSD (Emas)</button>
+</div>
+<div class="chart-wrap" id="wrap-btc"></div>
+<div class="chart-wrap" id="wrap-xau" style="display:none;"></div>
+
+<h2>🎯 Sinyal Aktif <button class="refresh" onclick="loadData(true)">↻ Muat ulang</button></h2>
+<div id="active-list"><div class="empty">Memuat…</div></div>
+
+<h2>📈 Rekap Hasil</h2>
+<div class="card"><div class="stats">
+  <div><div class="num" id="st-total">–</div><div class="lab">Total Sinyal</div></div>
+  <div><div class="num up" id="st-tp">–</div><div class="lab">TP Tercapai</div></div>
+  <div><div class="num down" id="st-sl">–</div><div class="lab">Kena SL</div></div>
+  <div><div class="num" id="st-wr">–</div><div class="lab">Winrate</div></div>
+</div></div>
+
+<h2>🗂️ Riwayat Sinyal</h2>
+<div id="history-list"><div class="empty">Memuat…</div></div>
+
+<div class="card note" style="margin-top:16px;">
+  <b style="color:var(--text);">Transparansi penuh:</b> setiap sinyal yang pernah diterbitkan di channel tampil di sini selamanya — termasuk yang berakhir SL. Tidak ada riwayat yang dihapus atau disembunyikan. Data diperbarui otomatis mengikuti monitor sinyal (pemeriksaan tiap 30 menit).<br><br>
+  Sinyal hanya diterbitkan bila analisa probabilitas tinggi (skor konfluensi minimal 8/10) dan setup hampir terpenuhi. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.
+</div>
+<a class="btn" href="https://t.me/cryptonewssdailyme">📢 Buka Channel Crypto Daily</a>
+
+<div class="foot">Crypto Daily • @cryptonewssdailyme<br>Data sinyal: monitor Crypto Daily • Harga &amp; chart: TradingView<br><span id="updated"></span></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+function fmtID(n, dec){
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  return Number(n).toLocaleString("id-ID", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
+function fmtPrice(asset, v){
+  if (v === null || v === undefined) return "—";
+  const dec = Number(v) >= 100 ? 2 : (Number(v) >= 1 ? 2 : 4);
+  return fmtID(v, dec);
+}
+function fmtPct(p){
+  if (p === null || p === undefined || isNaN(p)) return "";
+  const s = p > 0 ? "+" : "";
+  return s + fmtID(p, 2) + "%";
+}
+function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : "USDT"; }
+
+async function tvScan(market, tickers){
+  const r = await fetch("https://scanner.tradingview.com/" + market + "/scan", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({symbols:{tickers:tickers, query:{types:[]}}, columns:["close","change"]})
+  });
+  const j = await r.json();
+  const out = {};
+  (j.data || []).forEach(row => { out[row.s] = row.d; });
+  return out;
+}
+async function loadPrices(){
+  try{
+    const c = await tvScan("crypto", ["BINANCE:BTCUSDT","BINANCE:ETHUSDT","BINANCE:SOLUSDT"]);
+    const g = await tvScan("cfd", ["TVC:GOLD"]);
+    const set = (id, cid, d, u) => {
+      if(!d) return;
+      document.getElementById(id).textContent = fmtPrice("", d[0]) + " " + u;
+      const el = document.getElementById(cid);
+      el.textContent = fmtPct(d[1]) + " 24 jam";
+      el.className = "chg " + (d[1] >= 0 ? "up" : "down");
+    };
+    set("p-btc","c-btc", c["BINANCE:BTCUSDT"], "USDT");
+    set("p-eth","c-eth", c["BINANCE:ETHUSDT"], "USDT");
+    set("p-sol","c-sol", c["BINANCE:SOLUSDT"], "USDT");
+    if (g["TVC:GOLD"]){
+      document.getElementById("p-xau").textContent = fmtPrice("XAUUSD", g["TVC:GOLD"][0]) + " USD/oz";
+      const el = document.getElementById("c-xau");
+      el.textContent = fmtPct(g["TVC:GOLD"][1]) + " hari ini";
+      el.className = "chg " + (g["TVC:GOLD"][1] >= 0 ? "up" : "down");
+    }
+    document.getElementById("price-src").textContent = "Harga live dari TradingView • diperbarui " + new Date().toLocaleTimeString("id-ID") + " WIB";
+  }catch(e){
+    document.getElementById("price-src").textContent = "Harga live gagal dimuat — lihat chart di bawah (tetap live dari TradingView).";
+  }
+}
+
+let chartLoaded = {btc:false, xau:false};
+function injectChart(which){
+  if (chartLoaded[which]) return;
+  chartLoaded[which] = true;
+  const wrap = document.getElementById("wrap-" + which);
+  const symbol = which === "btc" ? "BINANCE:BTCUSDT" : "TVC:GOLD";
+  wrap.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%">' +
+    '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+  const s = document.createElement("script");
+  s.type = "text/javascript";
+  s.async = true;
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+  s.innerHTML = JSON.stringify({
+    autosize: true, symbol: symbol, interval: "60", timezone: "Asia/Jakarta",
+    theme: "dark", style: "1", locale: "id", hide_side_toolbar: true,
+    allow_symbol_change: false, calendar: false, support_host: "https://www.tradingview.com"
+  });
+  wrap.querySelector(".tradingview-widget-container").appendChild(s);
+}
+function showChart(which){
+  document.getElementById("tab-btc").classList.toggle("active", which === "btc");
+  document.getElementById("tab-xau").classList.toggle("active", which === "xau");
+  document.getElementById("wrap-btc").style.display = which === "btc" ? "block" : "none";
+  document.getElementById("wrap-xau").style.display = which === "xau" ? "block" : "none";
+  injectChart(which);
+}
+
+function resultBadge(r){
+  if (r === "TP2") return '<span class="badge b-tp2">🎯 TP2 TERCAPAI</span>';
+  if (r === "TP1") return '<span class="badge b-tp1">✅ TP1 TERCAPAI</span>';
+  if (r === "TP1_SL") return '<span class="badge b-tp1">✅ TP1, lalu SL</span>';
+  if (r === "SL") return '<span class="badge b-sl">❌ KENA SL</span>';
+  if (r === "EXPIRED") return '<span class="badge b-exp">⌛ EXPIRED</span>';
+  if (r === "CANCELLED") return '<span class="badge b-exp">🚫 DIBATALKAN</span>';
+  return '<span class="badge b-exp">' + (r || "SELESAI") + '</span>';
+}
+function sigCard(s, isHistory){
+  const u = unit(s.asset);
+  const dir = (s.direction || "").toUpperCase();
+  const dirBadge = dir === "LONG" ? '<span class="badge b-long">▲ LONG</span>' :
+                   dir === "SHORT" ? '<span class="badge b-short">▼ SHORT</span>' : "";
+  const head = '<div class="sig-head"><div><span class="badge b-asset">' + (s.asset || "") + '</span> ' + dirBadge +
+    (isHistory ? ' ' + resultBadge(s.result) : '') + '</div><div class="sig-time">' + (s.posted_at_wib || "") + '</div></div>';
+  const rows = [
+    ["Harga posting", s.price_at_post != null ? fmtPrice(s.asset, s.price_at_post) + " " + u : "—"],
+    ["Zona entry", s.entry_zone || "—"],
+    ["Pemicu", s.trigger || "—"],
+    ["Stop Loss", s.stop_loss != null ? fmtPrice(s.asset, s.stop_loss) + " " + u : "—"],
+    ["TP1", s.tp1 != null ? fmtPrice(s.asset, s.tp1) + " " + u : "—"],
+    ["TP2", s.tp2 != null ? fmtPrice(s.asset, s.tp2) + " " + u : "—"],
+    ["R:R ke TP1", s.rr_tp1 || "—"],
+    ["Skor", s.score != null ? s.score + "/10" : "—"]
+  ].map(r => '<div><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>').join("");
+  let extra = "";
+  if (isHistory){
+    extra = '<div class="status-line">Hasil: <b>' + (s.result_note || s.result || "—") + '</b>' +
+      (s.closed_at_wib ? '<br>Ditutup: ' + s.closed_at_wib : '') + '</div>';
+  } else if (s.status){
+    extra = '<div class="status-line">Status: <b>' + s.status + '</b></div>';
+  }
+  const link = s.post_url ? '<div style="margin-top:8px;"><a href="' + s.post_url + '">Lihat postingan sinyal di channel →</a></div>' : "";
+  return '<div class="card">' + head + '<div class="grid">' + rows + '</div>' + extra + link + '</div>';
+}
+
+async function loadData(manual){
+  try{
+    const r = await fetch("data.json?t=" + Date.now());
+    const d = await r.json();
+    const active = d.active || [];
+    const history = d.history || [];
+    document.getElementById("active-list").innerHTML = active.length ?
+      active.map(s => sigCard(s, false)).join("") :
+      '<div class="empty">Belum ada sinyal aktif saat ini.<br>Sinyal hanya diterbitkan bila setup probabilitas tinggi hampir terpenuhi — bukan setiap saat.</div>';
+    document.getElementById("history-list").innerHTML = history.length ?
+      history.map(s => sigCard(s, true)).join("") :
+      '<div class="empty">Belum ada riwayat sinyal. Sinyal pertama yang diterbitkan akan tercatat di sini selamanya.</div>';
+    const tp = history.filter(s => ["TP2","TP1","TP1_SL"].includes(s.result)).length;
+    const sl = history.filter(s => s.result === "SL" || s.result === "TP1_SL").length;
+    const closed = history.filter(s => ["TP2","TP1","TP1_SL","SL"].includes(s.result)).length;
+    document.getElementById("st-total").textContent = history.length + active.length;
+    document.getElementById("st-tp").textContent = tp;
+    document.getElementById("st-sl").textContent = history.filter(s => s.result === "SL").length;
+    document.getElementById("st-wr").textContent = closed ? Math.round(tp / closed * 100) + "%" : "–";
+    document.getElementById("updated").textContent = "Data sinyal diperbarui: " + (d.generated_at_wib || "—");
+  }catch(e){
+    if (!manual) return;
+    document.getElementById("active-list").innerHTML = '<div class="empty">Data sinyal gagal dimuat. Coba muat ulang sebentar lagi.</div>';
+  }
+}
+
+injectChart("btc");
+loadPrices();
+loadData(false);
+setInterval(loadPrices, 60000);
+setInterval(() => loadData(false), 120000);
+</script>
+</body>
+</html>
