@@ -52,10 +52,13 @@
 </head>
 <body>
 <h1><span class="dot"></span> Crypto Daily — Sinyal Live</h1>
-<div class="sub">Sinyal BTC &amp; XAUUSD probabilitas tinggi, lengkap dengan Entry, SL &amp; TP. Semua riwayat tampil — tidak ada yang disembunyikan.</div>
+<div class="sub">Sinyal BTC &amp; XAUUSD probabilitas tinggi dan scalping, lengkap dengan Entry, SL &amp; TP. Semua riwayat tampil — tidak ada yang disembunyikan.</div>
 
 <h2>🎯 Sinyal Aktif</h2>
 <div id="active-list"><div class="empty">Memuat…</div></div>
+
+<h2>⚡ Sinyal Scalping</h2>
+<div id="scalp-list"><div class="empty">Memuat…</div></div>
 
 <h2>📊 Chart Live</h2>
 <div class="tabs">
@@ -78,7 +81,7 @@
 
 <div class="card note" style="margin-top:16px;">
   <b style="color:var(--text);">Transparansi penuh:</b> setiap sinyal yang pernah diterbitkan di channel tampil di sini selamanya — termasuk yang berakhir SL. Tidak ada riwayat yang dihapus atau disembunyikan. Data diperbarui otomatis mengikuti monitor sinyal (pemeriksaan tiap 30 menit).<br><br>
-  Sinyal hanya diterbitkan bila analisa probabilitas tinggi (skor konfluensi minimal 8/10) dan setup hampir terpenuhi. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.<br><br>
+  Sinyal probabilitas tinggi hanya diterbitkan bila skor konfluensi minimal 8/10 dan setup hampir terpenuhi; sinyal scalping memakai skor minimal 7/10 dengan target tunggal (TP) dan jangka sangat pendek. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.<br><br>
   Perhitungan pips &amp; hasil memakai <b>lot tetap 0,01</b> untuk semua sinyal: 1 pip BTC = 1 USDT, 1 pip XAUUSD = 0,1 USD/oz, dihitung dari harga saat sinyal diterbitkan. Untuk hasil "TP1, lalu SL", separuh posisi dihitung tertutup di TP1 dan separuhnya berhenti di SL.
 </div>
 <a class="btn" href="https://t.me/cryptonewssdailyme">📢 Buka Channel Crypto Daily</a>
@@ -189,9 +192,14 @@ async function loadData(){
     const d = await r.json();
     const active = d.active || [];
     const history = d.history || [];
-    document.getElementById("active-list").innerHTML = active.length ?
-      active.map(s => sigCard(s, false)).join("") :
+    const swing = active.filter(s => s.type !== "scalping");
+    const scalp = active.filter(s => s.type === "scalping");
+    document.getElementById("active-list").innerHTML = swing.length ?
+      swing.map(s => sigCard(s, false)).join("") :
       '<div class="empty">Belum ada sinyal aktif saat ini.<br>Sinyal hanya diterbitkan bila setup hampir terpenuhi — bukan setiap saat.</div>';
+    document.getElementById("scalp-list").innerHTML = scalp.length ?
+      scalp.map(s => sigCard(s, false)).join("") :
+      '<div class="empty">Belum ada sinyal scalping aktif saat ini.<br>Sinyal scalping (Entry, SL, TP tunggal) hanya diterbitkan bila setup jangka pendek hampir terpenuhi.</div>';
     document.getElementById("history-list").innerHTML = history.length ?
       history.map(s => sigCard(s, true)).join("") :
       '<div class="empty">Belum ada riwayat sinyal. Sinyal pertama yang diterbitkan akan tercatat di sini selamanya.</div>';
