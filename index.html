@@ -31,6 +31,7 @@
   .b-asset{background:rgba(245,185,66,.15); color:var(--gold); border:1px solid var(--gold);}
   .b-tp2{background:rgba(47,191,113,.18); color:var(--green);}
   .b-tp1{background:rgba(56,198,217,.16); color:var(--cyan);}
+  .b-scalp{background:rgba(255,176,32,.16); color:#ffb020;}
   .b-sl{background:rgba(229,83,75,.18); color:var(--red);}
   .b-exp{background:rgba(147,164,189,.18); color:var(--muted);}
   .sig-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
@@ -127,6 +128,7 @@ function showChart(which){
 }
 
 function resultBadge(r){
+  if (r === "TP") return '<span class="badge b-tp2">🎯 TP TERCAPAI</span>';
   if (r === "TP2") return '<span class="badge b-tp2">🎯 TP2 TERCAPAI</span>';
   if (r === "TP1") return '<span class="badge b-tp1">✅ TP1 TERCAPAI</span>';
   if (r === "TP1_SL") return '<span class="badge b-tp1">✅ TP1, lalu SL</span>';
@@ -140,9 +142,21 @@ function sigCard(s, isHistory){
   const dir = (s.direction || "").toUpperCase();
   const dirBadge = dir === "LONG" ? '<span class="badge b-long">▲ LONG</span>' :
                    dir === "SHORT" ? '<span class="badge b-short">▼ SHORT</span>' : "";
-  const head = '<div class="sig-head"><div><span class="badge b-asset">' + (s.asset || "") + '</span> ' + dirBadge +
+  const scalp = s.type === "scalping";
+  const typeBadge = scalp ? ' <span class="badge b-scalp">⚡ SCALPING</span>' : "";
+  const head = '<div class="sig-head"><div><span class="badge b-asset">' + (s.asset || "") + '</span> ' + dirBadge + typeBadge +
     (isHistory ? ' ' + resultBadge(s.result) : '') + '</div><div class="sig-time">' + (s.posted_at_wib || "") + '</div></div>';
-  const rows = [
+  const rowDefs = scalp ? [
+    ["Harga posting", s.price_at_post != null ? fmtPrice(s.asset, s.price_at_post) + " " + u : "—"],
+    ["Zona entry", s.entry_zone || "—"],
+    ["Pemicu", s.trigger || "—"],
+    ["Stop Loss", s.stop_loss != null ? fmtPrice(s.asset, s.stop_loss) + " " + u : "—"],
+    ["TP", s.tp != null ? fmtPrice(s.asset, s.tp) + " " + u : "—"],
+    ["Jarak SL", s.pips_sl != null ? fmtID(s.pips_sl, 0) + " pips" : "—"],
+    ["Jarak TP", s.pips_tp != null ? fmtID(s.pips_tp, 0) + " pips" : "—"],
+    ["R:R ke TP", s.rr_tp1 || "—"],
+    ["Skor", s.score != null ? s.score + "/10" : "—"]
+  ] : [
     ["Harga posting", s.price_at_post != null ? fmtPrice(s.asset, s.price_at_post) + " " + u : "—"],
     ["Zona entry", s.entry_zone || "—"],
     ["Pemicu", s.trigger || "—"],
@@ -154,7 +168,8 @@ function sigCard(s, isHistory){
     ["Jarak TP2", s.pips_tp2 != null ? fmtID(s.pips_tp2, 0) + " pips" : "—"],
     ["R:R ke TP1", s.rr_tp1 || "—"],
     ["Skor", s.score != null ? s.score + "/10" : "—"]
-  ].map(r => '<div><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>').join("");
+  ];
+  const rows = rowDefs.map(r => '<div><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>').join("");
   let extra = "";
   if (isHistory){
     const pl = s.result_usd != null ? '<br>Hasil (lot 0,01): <b class="' + (s.result_usd > 0 ? "up" : s.result_usd < 0 ? "down" : "") + '">' +
@@ -176,13 +191,13 @@ async function loadData(){
     const history = d.history || [];
     document.getElementById("active-list").innerHTML = active.length ?
       active.map(s => sigCard(s, false)).join("") :
-      '<div class="empty">Belum ada sinyal aktif saat ini.<br>Sinyal hanya diterbitkan bila setup probabilitas tinggi hampir terpenuhi — bukan setiap saat.</div>';
+      '<div class="empty">Belum ada sinyal aktif saat ini.<br>Sinyal hanya diterbitkan bila setup hampir terpenuhi — bukan setiap saat.</div>';
     document.getElementById("history-list").innerHTML = history.length ?
       history.map(s => sigCard(s, true)).join("") :
       '<div class="empty">Belum ada riwayat sinyal. Sinyal pertama yang diterbitkan akan tercatat di sini selamanya.</div>';
-    const tp = history.filter(s => ["TP2","TP1","TP1_SL"].includes(s.result)).length;
+    const tp = history.filter(s => ["TP","TP2","TP1","TP1_SL"].includes(s.result)).length;
     const sl = history.filter(s => s.result === "SL" || s.result === "TP1_SL").length;
-    const closed = history.filter(s => ["TP2","TP1","TP1_SL","SL"].includes(s.result)).length;
+    const closed = history.filter(s => ["TP","TP2","TP1","TP1_SL","SL"].includes(s.result)).length;
     document.getElementById("st-total").textContent = history.length + active.length;
     document.getElementById("st-tp").textContent = tp;
     document.getElementById("st-sl").textContent = history.filter(s => s.result === "SL").length;
