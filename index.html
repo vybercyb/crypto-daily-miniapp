@@ -52,7 +52,7 @@
 </head>
 <body>
 <h1><span class="dot"></span> Crypto Daily — Sinyal Live</h1>
-<div class="sub">Sinyal BTC &amp; XAUUSD probabilitas tinggi dan scalping, lengkap dengan Entry, SL &amp; TP. Semua riwayat tampil — tidak ada yang disembunyikan.</div>
+<div class="sub">Sinyal BTC, XAUUSD, forex &amp; Nasdaq — probabilitas tinggi dan scalping, lengkap dengan Entry, SL &amp; TP. Semua riwayat tampil — tidak ada yang disembunyikan.</div>
 
 <h2>🎯 Sinyal Aktif</h2>
 <div id="active-list"><div class="empty">Memuat…</div></div>
@@ -81,8 +81,8 @@
 
 <div class="card note" style="margin-top:16px;">
   <b style="color:var(--text);">Transparansi penuh:</b> setiap sinyal yang pernah diterbitkan di channel tampil di sini selamanya — termasuk yang berakhir SL. Tidak ada riwayat yang dihapus atau disembunyikan. Data diperbarui otomatis mengikuti monitor sinyal (pemeriksaan tiap 30 menit).<br><br>
-  Sinyal probabilitas tinggi hanya diterbitkan bila skor konfluensi minimal 8/10 dan setup hampir terpenuhi; sinyal scalping memakai skor minimal 7/10 dengan target tunggal (TP) dan jangka sangat pendek. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.<br><br>
-  Perhitungan pips &amp; hasil memakai <b>lot tetap 0,01</b> untuk semua sinyal: 1 pip BTC = 1 USDT, 1 pip XAUUSD = 0,1 USD/oz, dihitung dari harga saat sinyal diterbitkan. Untuk hasil "TP1, lalu SL", separuh posisi dihitung tertutup di TP1 dan separuhnya berhenti di SL.
+  Sinyal probabilitas tinggi hanya diterbitkan bila skor konfluensi minimal 8/10 dan setup hampir terpenuhi; sinyal scalping (BTC, XAUUSD, semua pair forex, dan Nasdaq) memakai skor minimal 6/10 dengan target tunggal (TP) dan jangka sangat pendek. Ini <b>bukan saran investasi</b> — selalu DYOR (Do Your Own Research) dan gunakan manajemen risiko sendiri.<br><br>
+  Perhitungan pips &amp; hasil memakai <b>lot tetap 0,01</b> untuk semua sinyal: 1 pip BTC = 1 USDT, 1 pip XAUUSD = 0,1 USD/oz, 1 pip forex = 0,0001 (pair JPY 0,01), 1 pip NAS100 = 1 poin, dihitung dari harga saat sinyal diterbitkan. Untuk hasil "TP1, lalu SL", separuh posisi dihitung tertutup di TP1 dan separuhnya berhenti di SL.
 </div>
 <a class="btn" href="https://t.me/cryptonewssdailyme">📢 Buka Channel Crypto Daily</a>
 
@@ -98,10 +98,12 @@ function fmtID(n, dec){
 }
 function fmtPrice(asset, v){
   if (v === null || v === undefined) return "—";
-  const dec = Number(v) >= 100 ? 2 : (Number(v) >= 1 ? 2 : 4);
+  let dec = Number(v) >= 100 ? 2 : (Number(v) >= 1 ? 2 : 4);
+  if (/^[A-Z]{6}$/.test(asset||"") && asset !== "XAUUSD") dec = asset.endsWith("JPY") ? 3 : 5;
+  if (asset === "NAS100") dec = 1;
   return fmtID(v, dec);
 }
-function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : "USDT"; }
+function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : (asset === "BTC" ? "USDT" : ""); }
 
 let chartLoaded = {btc:false, xau:false};
 function injectChart(which){

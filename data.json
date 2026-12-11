@@ -1,6 +1,24 @@
 {
- "generated_at_wib": "2026-12-11 10:14 WIB",
- "active": [],
+ "generated_at_wib": "2026-12-11 13:35 WIB",
+ "active": [
+  {
+   "asset": "CADJPY",
+   "type": "scalping",
+   "direction": "SHORT",
+   "posted_at_wib": "2026-12-11 13:32 WIB",
+   "post_url": "https://t.me/cryptonewssdailyme/53",
+   "price_at_post": 112.12,
+   "entry_zone": "112.130-112.150",
+   "trigger": "Retest zona EMA20 15m / flip zone 112.130-112.150 dengan penolakan 5m",
+   "stop_loss": 112.21,
+   "tp": 112.045,
+   "rr_tp1": "1:1,36",
+   "score": 7.0,
+   "status": "Menunggu entry",
+   "pips_sl": 9,
+   "pips_tp": 8
+  }
+ ],
  "history": [
   {
    "asset": "BTC",
