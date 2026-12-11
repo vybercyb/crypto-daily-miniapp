@@ -1,6 +1,7 @@
 {
- "generated_at_wib": "2026-12-11 16:12 WIB",
- "active": [
+ "generated_at_wib": "2026-12-11 16:28 WIB",
+ "active": [],
+ "history": [
   {
    "asset": "EURGBP",
    "type": "scalping",
@@ -14,12 +15,14 @@
    "tp": 0.83595,
    "rr_tp1": "1:1,52",
    "score": 7.2,
-   "status": "Entry kena — dipantau",
+   "status": "Kena SL",
+   "closed_at_wib": "2026-12-11 16:23 WIB",
+   "result": "SL",
+   "result_note": "Entry kena 15:49 WIB, harga berbalik turun dan menyentuh SL 0.83508 pada 16:23 WIB sebelum TP tercapai.",
    "pips_sl": 6,
-   "pips_tp": 2
-  }
- ],
- "history": [
+   "pips_tp": 2,
+   "result_usd": -0.6
+  },
   {
    "asset": "EURAUD",
    "type": "scalping",
