@@ -262,6 +262,22 @@ async function loadData(){
   }
 }
 
+const APP_VERSION = "20261211d";
+let versionReloading = false;
+async function checkVersion(){
+  if (versionReloading) return;
+  try{
+    const r = await fetch("version.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) return;
+    const v = await r.json();
+    if (v && v.version && v.version !== APP_VERSION) {
+      versionReloading = true;
+      location.reload();
+    }
+  }catch(e){}
+}
+setInterval(checkVersion, 30000);
+
 injectChart("BTC");
 loadData();
 setInterval(loadData, 15000);
