@@ -1,6 +1,24 @@
 {
- "generated_at_wib": "2026-12-11 16:28 WIB",
- "active": [],
+ "generated_at_wib": "2026-12-11 17:53 WIB",
+ "active": [
+  {
+   "asset": "BTC",
+   "type": "scalping",
+   "direction": "SHORT",
+   "posted_at_wib": "2026-12-11 17:22 WIB",
+   "post_url": "https://t.me/cryptonewssdailyme/68",
+   "price_at_post": 46875,
+   "entry_zone": "46.890-46.970",
+   "trigger": "Penolakan bounce di resistance 47.091/EMA50 15m dengan high 5m menurun; tren 1h bearish di bawah EMA20/50/200.",
+   "stop_loss": 47150,
+   "tp": 46644,
+   "rr_tp1": "1:1,3",
+   "score": 7.0,
+   "status": "Entry kena — dipantau",
+   "pips_sl": 275,
+   "pips_tp": 231
+  }
+ ],
  "history": [
   {
    "asset": "EURGBP",
