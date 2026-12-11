@@ -21,8 +21,8 @@
 
   .up{color:var(--green);} .down{color:var(--red);}
 
-  .tabs{display:flex; gap:8px; margin-bottom:10px;}
-  .tab{flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;}
+  .tabs{display:flex; gap:8px; margin-bottom:10px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch;}
+  .tab{flex:1 0 auto; white-space:nowrap; padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;}
   .tab.active{border-color:var(--gold); color:var(--gold);}
   .chart-wrap{height:430px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--card2);}
   .badge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.3px;}
@@ -64,9 +64,17 @@
 <div class="tabs">
   <button class="tab active" id="tab-btc" onclick="showChart('btc')">BTC / USDT</button>
   <button class="tab" id="tab-xau" onclick="showChart('xau')">XAUUSD (Emas)</button>
+  <button class="tab" id="tab-eurusd" onclick="showChart('eurusd')">EURUSD</button>
+  <button class="tab" id="tab-gbpusd" onclick="showChart('gbpusd')">GBPUSD</button>
+  <button class="tab" id="tab-usdjpy" onclick="showChart('usdjpy')">USDJPY</button>
+  <button class="tab" id="tab-nas100" onclick="showChart('nas100')">NAS100</button>
 </div>
 <div class="chart-wrap" id="wrap-btc"></div>
 <div class="chart-wrap" id="wrap-xau" style="display:none;"></div>
+<div class="chart-wrap" id="wrap-eurusd" style="display:none;"></div>
+<div class="chart-wrap" id="wrap-gbpusd" style="display:none;"></div>
+<div class="chart-wrap" id="wrap-usdjpy" style="display:none;"></div>
+<div class="chart-wrap" id="wrap-nas100" style="display:none;"></div>
 
 <h2>📈 Rekap Hasil</h2>
 <div class="card"><div class="stats">
@@ -105,12 +113,17 @@ function fmtPrice(asset, v){
 }
 function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : (asset === "BTC" ? "USDT" : ""); }
 
-let chartLoaded = {btc:false, xau:false};
+const CHART_SYMBOLS = {
+  btc: "BINANCE:BTCUSDT", xau: "TVC:GOLD",
+  eurusd: "FX:EURUSD", gbpusd: "FX:GBPUSD", usdjpy: "FX:USDJPY",
+  nas100: "NASDAQ:NDX"
+};
+let chartLoaded = {};
 function injectChart(which){
   if (chartLoaded[which]) return;
   chartLoaded[which] = true;
   const wrap = document.getElementById("wrap-" + which);
-  const symbol = which === "btc" ? "BINANCE:BTCUSDT" : "TVC:GOLD";
+  const symbol = CHART_SYMBOLS[which];
   wrap.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%">' +
     '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
   const s = document.createElement("script");
@@ -125,10 +138,10 @@ function injectChart(which){
   wrap.querySelector(".tradingview-widget-container").appendChild(s);
 }
 function showChart(which){
-  document.getElementById("tab-btc").classList.toggle("active", which === "btc");
-  document.getElementById("tab-xau").classList.toggle("active", which === "xau");
-  document.getElementById("wrap-btc").style.display = which === "btc" ? "block" : "none";
-  document.getElementById("wrap-xau").style.display = which === "xau" ? "block" : "none";
+  for (const key of Object.keys(CHART_SYMBOLS)){
+    document.getElementById("tab-" + key).classList.toggle("active", key === which);
+    document.getElementById("wrap-" + key).style.display = key === which ? "block" : "none";
+  }
   injectChart(which);
 }
 
