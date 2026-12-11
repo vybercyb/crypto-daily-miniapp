@@ -1,5 +1,5 @@
 {
- "generated_at_wib": "2026-12-11 13:35 WIB",
+ "generated_at_wib": "2026-12-11 13:47 WIB",
  "active": [
   {
    "asset": "CADJPY",
@@ -14,7 +14,7 @@
    "tp": 112.045,
    "rr_tp1": "1:1,36",
    "score": 7.0,
-   "status": "Menunggu entry",
+   "status": "Entry kena — dipantau",
    "pips_sl": 9,
    "pips_tp": 8
   }
