@@ -1,5 +1,5 @@
 {
- "generated_at_wib": "2026-12-11 17:53 WIB",
+ "generated_at_wib": "2026-12-11 18:05 WIB",
  "active": [
   {
    "asset": "BTC",
@@ -17,6 +17,23 @@
    "status": "Entry kena — dipantau",
    "pips_sl": 275,
    "pips_tp": 231
+  },
+  {
+   "asset": "USDJPY",
+   "type": "scalping",
+   "direction": "SHORT",
+   "posted_at_wib": "2026-12-11 18:04 WIB",
+   "post_url": "https://t.me/cryptonewssdailyme/70",
+   "price_at_post": 161.185,
+   "entry_zone": "161.190-161.240",
+   "trigger": "Penolakan berulang di resistance 161.235-161.247 di bawah EMA20/50 15m dan EMA20 1h.",
+   "stop_loss": 161.415,
+   "tp": 160.95,
+   "rr_tp1": "1:1,3",
+   "score": 6.5,
+   "status": "Menunggu entry",
+   "pips_sl": 23,
+   "pips_tp": 24
   }
  ],
  "history": [
