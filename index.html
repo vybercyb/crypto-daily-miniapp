@@ -264,7 +264,7 @@ async function loadData(){
 
 injectChart("BTC");
 loadData();
-setInterval(loadData, 60000);
+setInterval(loadData, 15000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { loadData(); }
 });
