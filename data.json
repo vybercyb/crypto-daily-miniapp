@@ -1,5 +1,5 @@
 {
- "generated_at_wib": "2026-12-11 15:22 WIB",
+ "generated_at_wib": "2026-12-11 15:27 WIB",
  "active": [
   {
    "asset": "CADJPY",
@@ -14,9 +14,26 @@
    "tp": 112.025,
    "rr_tp1": "1:1,35",
    "score": 7.6,
-   "status": "Menunggu entry",
+   "status": "Entry kena — dipantau",
    "pips_sl": 14,
    "pips_tp": 6
+  },
+  {
+   "asset": "EURAUD",
+   "type": "scalping",
+   "direction": "LONG",
+   "posted_at_wib": "2026-12-11 15:27 WIB",
+   "post_url": "https://t.me/cryptonewssdailyme/60",
+   "price_at_post": 1.66112,
+   "entry_zone": "1.66100-1.66130",
+   "trigger": "Retest flip zone 1.66100-1.66130 setelah breakout 15m ke 1.66236; tren 1h/15m naik di atas EMA20/50.",
+   "stop_loss": 1.6598,
+   "tp": 1.6629,
+   "rr_tp1": "1:1,30",
+   "score": 7.0,
+   "status": "Menunggu entry",
+   "pips_sl": 13,
+   "pips_tp": 18
   }
  ],
  "history": [
