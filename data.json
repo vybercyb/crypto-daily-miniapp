@@ -1,23 +1,25 @@
 {
- "generated_at_wib": "2026-12-11 15:27 WIB",
+ "generated_at_wib": "2026-12-11 16:12 WIB",
  "active": [
   {
-   "asset": "CADJPY",
+   "asset": "EURGBP",
    "type": "scalping",
-   "direction": "SHORT",
-   "posted_at_wib": "2026-12-11 15:22 WIB",
-   "post_url": "https://t.me/cryptonewssdailyme/59",
-   "price_at_post": 112.088,
-   "entry_zone": "112.120-112.160",
-   "trigger": "Retest flip zone/EMA20 15m setelah penolakan dari 112.216; tren 1h/15m bearish di bawah EMA20/50.",
-   "stop_loss": 112.225,
-   "tp": 112.025,
-   "rr_tp1": "1:1,35",
-   "score": 7.6,
+   "direction": "LONG",
+   "posted_at_wib": "2026-12-11 15:42 WIB",
+   "post_url": "https://t.me/cryptonewssdailyme/65",
+   "price_at_post": 0.8357,
+   "entry_zone": "0.83530-0.83555",
+   "trigger": "Retest flip zone 0.83530-0.83555 setelah breakout 15m ke 0.83610; tren 1h/15m naik di atas EMA20/50.",
+   "stop_loss": 0.83508,
+   "tp": 0.83595,
+   "rr_tp1": "1:1,52",
+   "score": 7.2,
    "status": "Entry kena — dipantau",
-   "pips_sl": 14,
-   "pips_tp": 6
-  },
+   "pips_sl": 6,
+   "pips_tp": 2
+  }
+ ],
+ "history": [
   {
    "asset": "EURAUD",
    "type": "scalping",
@@ -31,12 +33,35 @@
    "tp": 1.6629,
    "rr_tp1": "1:1,30",
    "score": 7.0,
-   "status": "Menunggu entry",
+   "status": "Kena SL",
+   "closed_at_wib": "2026-12-11 15:36 WIB",
+   "result": "SL",
+   "result_note": "SL 1.65980 tersentuh pukul 15:36 WIB (low 1.65952) sebelum TP; update diterbitkan di https://t.me/cryptonewssdailyme/64.",
    "pips_sl": 13,
-   "pips_tp": 18
-  }
- ],
- "history": [
+   "pips_tp": 18,
+   "result_usd": -1.3
+  },
+  {
+   "asset": "CADJPY",
+   "type": "scalping",
+   "direction": "SHORT",
+   "posted_at_wib": "2026-12-11 15:22 WIB",
+   "post_url": "https://t.me/cryptonewssdailyme/59",
+   "price_at_post": 112.088,
+   "entry_zone": "112.120-112.160",
+   "trigger": "Retest flip zone/EMA20 15m setelah penolakan dari 112.216; tren 1h/15m bearish di bawah EMA20/50.",
+   "stop_loss": 112.225,
+   "tp": 112.025,
+   "rr_tp1": "1:1,35",
+   "score": 7.6,
+   "status": "Kena SL",
+   "closed_at_wib": "2026-12-11 15:28 WIB",
+   "result": "SL",
+   "result_note": "SL 112.225 tersentuh pukul 15:28 WIB (high 112.229) sebelum TP; update diterbitkan di https://t.me/cryptonewssdailyme/63.",
+   "pips_sl": 14,
+   "pips_tp": 6,
+   "result_usd": -1.4
+  },
   {
    "asset": "EURNZD",
    "type": "scalping",
