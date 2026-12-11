@@ -140,7 +140,7 @@ function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : (asset === "BTC" ? 
 function chartSymbol(asset){
   if (asset === "BTC") return "BINANCE:BTCUSDT";
   if (asset === "XAUUSD") return "TVC:GOLD";
-  if (asset === "NAS100") return "NASDAQ:NDX";
+  if (asset === "NAS100") return "TVC:NDX";
   return "FX:" + asset;
 }
 let chartCurrent = "";
