@@ -139,7 +139,7 @@ function unit(asset){ return asset === "XAUUSD" ? "USD/oz" : (asset === "BTC" ? 
 
 function chartSymbol(asset){
   if (asset === "BTC") return "BINANCE:BTCUSDT";
-  if (asset === "XAUUSD") return "TVC:GOLD";
+  if (asset === "XAUUSD") return "FOREXCOM:XAUUSD";
   if (asset === "NAS100") return "TVC:NDX";
   return "FX:" + asset;
 }
@@ -262,7 +262,7 @@ async function loadData(){
   }
 }
 
-const APP_VERSION = "20261211e";
+const APP_VERSION = "20261211f";
 let versionReloading = false;
 async function checkVersion(){
   if (versionReloading) return;
